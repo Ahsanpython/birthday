@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Happy Birthday Zukhruf! 🎂</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #1a0533 0%, #2d0a5e 40%, #1a0533 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+  .stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 2s infinite alternate;
+  }
+  @keyframes twinkle {
+    0% { opacity: 0.2; transform: scale(1); }
+    100% { opacity: 1; transform: scale(1.4); }
+  }
+  .hearts-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: hidden; }
+  .heart {
+    position: absolute;
+    bottom: -50px;
+    animation: floatUp 7s infinite linear;
+    opacity: 0;
+  }
+  @keyframes floatUp {
+    0% { bottom: -50px; opacity: 0; transform: translateX(0) rotate(0deg); }
+    10% { opacity: 1; }
+    90% { opacity: 0.5; }
+    100% { bottom: 110%; opacity: 0; transform: translateX(30px) rotate(360deg); }
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    animation: confettiFall 4s linear infinite;
+  }
+  @keyframes confettiFall {
+    0% { top: -20px; opacity: 1; transform: rotate(0deg) translateX(0); }
+    100% { top: 110%; opacity: 0; transform: rotate(720deg) translateX(60px); }
+  }
+  .container {
+    position: relative;
+    z-index: 10;
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 20px 16px 50px;
+    text-align: center;
+  }
+
+  /* ── SCREEN 1: Envelope ── */
+  #envelope-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 30px 20px;
+  }
+  .surprise-label {
+    color: #FFD700;
+    font-size: 12px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 36px;
+    opacity: 0.85;
+  }
+  .envelope-wrap {
+    cursor: pointer;
+    animation: pulse 1.6s ease-in-out infinite;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+  .envelope-wrap:active { transform: scale(0.93); }
+  .envelope-svg { width: 170px; height: 130px; filter: drop-shadow(0 10px 28px rgba(255,150,80,0.45)); }
+  .tap-hint {
+    margin-top: 28px;
+    color: rgba(255,225,170,0.9);
+    font-size: 16px;
+    animation: blink 1.5s ease-in-out infinite;
+    letter-spacing: 1px;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  /* ── SCREEN 2: Main Card ── */
+  #main-card { display: none; animation: fadeSlideUp 0.8s ease forwards; }
+  @keyframes fadeSlideUp {
+    0% { opacity: 0; transform: translateY(45px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .top-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #FFD700, #FF8C00);
+    color: #1a0533;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 7px 20px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+  }
+  .name-title {
+    font-size: 46px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #FFD700 0%, #FF69B4 50%, #DA70D6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .subtitle-line {
+    color: rgba(255,220,180,0.8);
+    font-size: 15px;
+    letter-spacing: 2px;
+    margin-bottom: 26px;
+  }
+
+  /* ── Cake ── */
+  .cake-container {
+    position: relative;
+    display: inline-block;
+    margin: 6px 0 18px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cake-svg { width: 200px; height: 210px; overflow: visible; }
+  .blow-hint {
+    font-size: 12px;
+    color: rgba(255,200,150,0.7);
+    margin-bottom: 14px;
+    animation: blink 2s infinite;
+  }
+  .wish-made {
+    display: none;
+    color: #FFD700;
+    font-size: 14px;
+    margin: 0 0 14px;
+    animation: fadeSlideUp 0.5s ease forwards;
+  }
+  .wish-made.show { display: block; }
+  .candle-lit { display: block; }
+  .candle-out { display: none; }
+  .blown .candle-lit { display: none; }
+  .blown .candle-out { display: block; }
+
+  /* ── Cards ── */
+  .message-card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,215,0,0.28);
+    border-radius: 20px;
+    padding: 22px 20px;
+    margin-bottom: 18px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    text-align: left;
+  }
+  .urdu-line {
+    font-size: 21px;
+    color: #FFD700;
+    margin-bottom: 14px;
+    direction: rtl;
+    font-family: 'Noto Nastaliq Urdu', 'Traditional Arabic', 'Arial Unicode MS', serif;
+    line-height: 2;
+    text-align: right;
+  }
+  .wish-text {
+    color: rgba(255,235,210,0.92);
+    font-size: 14px;
+    line-height: 1.9;
+  }
+  .wish-text strong { color: #FFD700; }
+  .divider {
+    width: 56px; height: 2px;
+    background: linear-gradient(90deg, transparent, #FFD700, transparent);
+    margin: 14px auto;
+    border-radius: 2px;
+  }
+  .dua-card {
+    background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(218,112,214,0.1));
+    border: 1px solid rgba(255,215,0,0.22);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  .dua-title {
+    color: #DA70D6;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .dua-text {
+    color: rgba(255,228,196,0.9);
+    font-size: 13.5px;
+    line-height: 1.85;
+    text-align: center;
+  }
+
+  /* ── Gifts ── */
+  .gifts-title {
+    color: rgba(255,200,150,0.7);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .gifts-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: nowrap;
+    margin-bottom: 20px;
+  }
+  .gift-btn {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,215,0,0.22);
+    border-radius: 16px;
+    padding: 16px 10px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    flex: 1;
+    color: white;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .gift-btn:active { transform: scale(0.9); background: rgba(255,215,0,0.14); }
+  .gift-btn .g-icon { font-size: 28px; display: block; margin-bottom: 5px; }
+  .gift-btn .g-label { font-size: 11px; color: rgba(255,220,180,0.8); }
+
+  /* ── Gift popup ── */
+  .gift-popup {
+    display: none;
+    background: linear-gradient(135deg, #2d0a5e, #1a0533);
+    border: 1px solid rgba(255,215,0,0.4);
+    border-radius: 22px;
+    padding: 26px 20px;
+    margin-bottom: 20px;
+    animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    text-align: center;
+  }
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.78); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .gift-popup-icon { font-size: 52px; margin-bottom: 12px; display: block; }
+  .gift-popup-text { color: rgba(255,235,210,0.92); font-size: 14px; line-height: 1.75; }
+  .gift-popup-close {
+    margin-top: 14px;
+    background: rgba(255,215,0,0.14);
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 12px;
+    color: #FFD700;
+    font-size: 13px;
+    padding: 9px 22px;
+    cursor: pointer;
+  }
+
+  /* ── Footer ── */
+  .footer-card {
+    background: rgba(255,215,0,0.06);
+    border: 1px solid rgba(255,215,0,0.18);
+    border-radius: 20px;
+    padding: 22px 20px;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .footer-text {
+    color: rgba(255,240,210,0.94);
+    font-size: 15px;
+    line-height: 1.85;
+  }
+  .footer-text strong { color: #FFD700; }
+  .footer-from {
+    color: rgba(255,215,0,0.55);
+    font-size: 13px;
+    margin-top: 14px;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="hearts-container" id="hearts"></div>
+
+<!-- ═══ SCREEN 1: Envelope ═══ -->
+<div id="envelope-screen">
+  <p class="surprise-label">✨ A Very Special Surprise ✨</p>
+  <div class="envelope-wrap" onclick="openEnvelope()">
+    <svg class="envelope-svg" viewBox="0 0 170 130" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="eg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#c0392b"/>
+          <stop offset="100%" style="stop-color:#8e1a10"/>
+        </linearGradient>
+        <linearGradient id="fg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#e74c3c"/>
+          <stop offset="100%" style="stop-color:#c0392b"/>
+        </linearGradient>
+      </defs>
+      <rect x="4" y="32" width="162" height="92" rx="9" fill="url(#eg)" stroke="#FFD700" stroke-width="1.5"/>
+      <line x1="4" y1="124" x2="85" y2="78" stroke="#a93226" stroke-width="1.5"/>
+      <line x1="166" y1="124" x2="85" y2="78" stroke="#a93226" stroke-width="1.5"/>
+      <polygon points="4,32 166,32 85,78" fill="url(#fg)" stroke="#FFD700" stroke-width="1.5"/>
+      <text x="85" y="68" text-anchor="middle" font-size="20" fill="#FFD700">♥</text>
+      <text x="22" y="24" font-size="15" fill="#FFD700" opacity="0.85">✦</text>
+      <text x="138" y="24" font-size="15" fill="#FFD700" opacity="0.85">✦</text>
+      <text x="80" y="16" font-size="11" fill="#FF69B4" opacity="0.9">✦</text>
+    </svg>
+    <p class="tap-hint">💌 Tap to open your surprise!</p>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 2: Birthday Card ═══ -->
+<div id="main-card">
+<div class="container">
+
+  <div class="top-badge">🎉 Happy Birthday 🎉</div>
+  <div class="name-title">Zukhruf!</div>
+  <div class="subtitle-line">آج تمہارا خاص دن ہے ✨</div>
+
+  <!-- Cake with fixed centred name -->
+  <div class="cake-container" id="cakeWrap" onclick="blowCandles()">
+    <svg class="cake-svg" viewBox="0 0 200 210" xmlns="http://www.w3.org/2000/svg" id="cakeSvg">
+      <!-- Shadow plate -->
+      <ellipse cx="100" cy="192" rx="82" ry="10" fill="#7b3f00" opacity="0.25"/>
+      <!-- BASE LAYER -->
+      <rect x="14" y="142" width="172" height="48" rx="9" fill="#e8a87c"/>
+      <rect x="14" y="139" width="172" height="9" rx="5" fill="#f5c5a3"/>
+      <!-- Frosting drip base -->
+      <path d="M14,148 Q23,155 32,148 Q41,155 50,148 Q59,155 68,148 Q77,155 86,148 Q95,155 104,148 Q113,155 122,148 Q131,155 140,148 Q149,155 158,148 Q167,155 176,148 Q183,155 186,160" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+      <!-- Decorations on base -->
+      <circle cx="42" cy="163" r="7" fill="#f48fb1" opacity="0.9"/>
+      <circle cx="100" cy="167" r="7" fill="#ce93d8" opacity="0.9"/>
+      <circle cx="158" cy="163" r="7" fill="#f48fb1" opacity="0.9"/>
+      <!-- Name centered on base layer -->
+      <text x="100" y="180" text-anchor="middle" dominant-baseline="middle"
+            font-family="'Segoe UI', Tahoma, sans-serif" font-size="13"
+            font-weight="700" letter-spacing="2" fill="white" opacity="0.95">ZUKHRUF</text>
+
+      <!-- MIDDLE LAYER -->
+      <rect x="26" y="100" width="148" height="46" rx="9" fill="#f48fb1"/>
+      <rect x="26" y="97" width="148" height="9" rx="5" fill="#f8bbd9"/>
+      <!-- Frosting drip middle -->
+      <path d="M26,106 Q35,113 44,106 Q53,113 62,106 Q71,113 80,106 Q89,113 98,106 Q107,113 116,106 Q125,113 134,106 Q143,113 152,106 Q161,113 170,106 Q174,112 174,118" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+      <!-- Stars middle -->
+      <text x="48" y="122" font-size="13" fill="#FFD700" text-anchor="middle">✦</text>
+      <text x="152" y="122" font-size="13" fill="#FFD700" text-anchor="middle">✦</text>
+      <text x="100" y="128" font-size="11" fill="white" text-anchor="middle" opacity="0.7">♥ ♥ ♥</text>
+
+      <!-- TOP LAYER -->
+      <rect x="44" y="64" width="112" height="40" rx="9" fill="#ce93d8"/>
+      <rect x="44" y="61" width="112" height="9" rx="5" fill="#e1bee7"/>
+      <!-- Frosting drip top -->
+      <path d="M44,70 Q53,77 62,70 Q71,77 80,70 Q89,77 98,70 Q107,77 116,70 Q125,77 134,70 Q143,77 150,70 Q154,76 156,80" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+
+      <!-- CANDLE 1 (left) -->
+      <rect x="58" y="37" width="11" height="28" rx="4" fill="#FF69B4"/>
+      <rect x="58" y="37" width="11" height="8" rx="3" fill="#FF1493"/>
+      <line x1="63.5" y1="37" x2="63.5" y2="32" stroke="#999" stroke-width="1.5"/>
+      <g class="candle-lit">
+        <ellipse cx="63.5" cy="28" rx="5" ry="7" fill="#FFD700" opacity="0.95"/>
+        <ellipse cx="63.5" cy="26" rx="3" ry="5" fill="white" opacity="0.7"/>
+        <ellipse cx="63.5" cy="27" rx="2" ry="3" fill="#FF8C00"/>
+      </g>
+      <g class="candle-out"><text x="60" y="30" font-size="11" fill="rgba(255,255,255,0.5)">～</text></g>
+
+      <!-- CANDLE 2 (center) -->
+      <rect x="94.5" y="30" width="11" height="34" rx="4" fill="#87CEEB"/>
+      <rect x="94.5" y="30" width="11" height="8" rx="3" fill="#4169E1"/>
+      <line x1="100" y1="30" x2="100" y2="25" stroke="#999" stroke-width="1.5"/>
+      <g class="candle-lit">
+        <ellipse cx="100" cy="21" rx="5" ry="7" fill="#FFD700" opacity="0.95"/>
+        <ellipse cx="100" cy="19" rx="3" ry="5" fill="white" opacity="0.7"/>
+        <ellipse cx="100" cy="20" rx="2" ry="3" fill="#FF8C00"/>
+      </g>
+      <g class="candle-out"><text x="96" y="23" font-size="11" fill="rgba(255,255,255,0.5)">～</text></g>
+
+      <!-- CANDLE 3 (right) -->
+      <rect x="131" y="37" width="11" height="28" rx="4" fill="#90EE90"/>
+      <rect x="131" y="37" width="11" height="8" rx="3" fill="#228B22"/>
+      <line x1="136.5" y1="37" x2="136.5" y2="32" stroke="#999" stroke-width="1.5"/>
+      <g class="candle-lit">
+        <ellipse cx="136.5" cy="28" rx="5" ry="7" fill="#FFD700" opacity="0.95"/>
+        <ellipse cx="136.5" cy="26" rx="3" ry="5" fill="white" opacity="0.7"/>
+        <ellipse cx="136.5" cy="27" rx="2" ry="3" fill="#FF8C00"/>
+      </g>
+      <g class="candle-out"><text x="132" y="30" font-size="11" fill="rgba(255,255,255,0.5)">～</text></g>
+    </svg>
+  </div>
+
+  <p class="blow-hint" id="blowHint">👆 Cake pe tap karo — candles bujhao!</p>
+  <p class="wish-made" id="wishMade">🌟 Wish ho gayi! Allah zaroor qabool farmaye! 🌟</p>
+
+  <!-- Main Message -->
+  <div class="message-card">
+    <div class="urdu-line">پیاری بہن زُخرف کو سالگرہ مبارک 🌸</div>
+    <div class="divider"></div>
+    <div class="wish-text">
+      Zukhruf, tum sirf meri behen nahi — tum meri zindagi ke sabse khaas logon mein se ek ho. 💛
+      <br><br>
+      <strong>Tum kitni caring, mehnat kash aur achi insaan ho</strong> — ye baat sirf bhai hi samajh sakta hai. Duniya mein aise log bohot rare hote hain.
+      <br><br>
+      Aaj ka din sirf tumhara hai — khushi lo, relax karo, celebrate karo. 
+      <strong>Tum deserve karti ho sab se behatareen.</strong>
+      <br><br>
+      May this year bring you everything you've quietly wished for — 
+      success, health, happiness, aur woh sab khwaab jo tum ne abhi kisi ko bataye bhi nahi hain. InshAllah. 🌙✨
+    </div>
+  </div>
+
+  <!-- Dua -->
+  <div class="dua-card">
+    <p class="dua-title">🤲 Dua for Zukhruf</p>
+    <p class="dua-text">
+      Ya Allah, meri pyari behen Zukhruf ko lambi, khushaal aur sehat mand zindagi ata farmaa.<br><br>
+      Unke har khwaab ko pura kar, unhe duniya aur aakhirat dono mein kamyaabi de.<br>
+      Unhe har takleef se door rakh aur her qadam pe apni rehmat nazil farma.<br><br>
+      <strong style="color:#FFD700;">Ameen 🌸</strong>
+    </p>
+  </div>
+
+  <!-- Interactive Gifts -->
+  <p class="gifts-title">🎁 Open your virtual gifts 🎁</p>
+  <div class="gifts-row">
+    <div class="gift-btn" onclick="openGift('flowers')">
+      <span class="g-icon">💐</span>
+      <span class="g-label">Flowers</span>
+    </div>
+    <div class="gift-btn" onclick="openGift('crown')">
+      <span class="g-icon">👑</span>
+      <span class="g-label">Crown</span>
+    </div>
+    <div class="gift-btn" onclick="openGift('stars')">
+      <span class="g-icon">🌟</span>
+      <span class="g-label">Stars</span>
+    </div>
+  </div>
+
+  <!-- Gift Popup -->
+  <div class="gift-popup" id="giftPopup">
+    <span class="gift-popup-icon" id="giftIcon"></span>
+    <div class="gift-popup-text" id="giftText"></div>
+    <button class="gift-popup-close" onclick="closeGift()">💛 Shukriya!</button>
+  </div>
+
+  <!-- Closing note -->
+  <div class="footer-card">
+    <p class="footer-text">
+      Zukhruf, jaisa tumhara naam ہے —<br>
+      <em>زخرف یعنی سونا</em><br><br>
+      Tum sach mein <strong>sone se bhi zyada qeemti</strong> ho is ghar ke liye. 💛<br><br>
+      Bahut sara pyar, bohot saari duaen aur hamesha hamesha ki mubarak baad!
+    </p>
+  </div>
+
+  <p class="footer-from">— Tumhara Bhai, Ahsan 🌙</p>
+
+</div>
+</div>
+
+<script>
+  const giftMessages = {
+    flowers: {
+      icon: '💐',
+      text: 'Ye phool sirf tumhare liye hain Zukhruf — jaise tum khud ek phool ki tarah khoobsurat aur mehak dari ho. Zindagi mein aisa hi khilte rehna hamesha. 🌸 Tumhari muskaan se duniya roshan hoti hai, sachchi baat hai!'
+    },
+    crown: {
+      icon: '👑',
+      text: 'Ye crown sirf tumhara hai! Kyunki tum humare ghar ki asli shehzadi ho. Ahsan bhai kehta hai — apni worth hamesha jaano, kabhi kisi ke liye khud ko chota mat samjho. Tum special ho, aaj bhi aur hamesha bhi. 👑'
+    },
+    stars: {
+      icon: '🌟',
+      text: 'Ye sare sitare tumhari aankhon ke naam hain — jo ek nazar mein poori raat roshan kar deti hain. InshAllah tumhare khwaab bhi aisi hi chamak se poore honge. Aasman teri had nahi — usse bhi aage jana hai tumhe! ✨🌙'
+    }
+  };
+
+  function createStars() {
+    const c = document.getElementById('stars');
+    for (let i = 0; i < 65; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const sz = Math.random() * 2.8 + 1;
+      s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${1.5+Math.random()*2}s;`;
+      c.appendChild(s);
+    }
+  }
+
+  function createHearts() {
+    const c = document.getElementById('hearts');
+    const syms = ['♥','✿','★','✦','♡','·'];
+    const colors = ['#FF69B4','#FFD700','#DA70D6','#FF8C00','#87CEEB','#90EE90'];
+    for (let i = 0; i < 14; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart';
+      h.textContent = syms[Math.floor(Math.random()*syms.length)];
+      h.style.cssText = `left:${5+Math.random()*90}%;animation-delay:${Math.random()*7}s;animation-duration:${5+Math.random()*4}s;font-size:${11+Math.random()*14}px;color:${colors[Math.floor(Math.random()*colors.length)]};`;
+      c.appendChild(h);
+    }
+  }
+
+  function spawnConfetti() {
+    const c = document.getElementById('hearts');
+    const cols = ['#FFD700','#FF69B4','#DA70D6','#87CEEB','#90EE90','#FF8C00','#fff'];
+    for (let i = 0; i < 35; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.cssText = `left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s;border-radius:${Math.random()>0.5?'50%':'2px'};`;
+      c.appendChild(el);
+    }
+  }
+
+  function openEnvelope() {
+    document.getElementById('envelope-screen').style.display = 'none';
+    document.getElementById('main-card').style.display = 'block';
+    spawnConfetti();
+    window.scrollTo(0, 0);
+  }
+
+  function blowCandles() {
+    const svg = document.getElementById('cakeSvg');
+    if (svg.classList.contains('blown')) return;
+    svg.classList.add('blown');
+    document.getElementById('blowHint').style.display = 'none';
+    document.getElementById('wishMade').classList.add('show');
+    spawnConfetti();
+  }
+
+  function openGift(type) {
+    const popup = document.getElementById('giftPopup');
+    document.getElementById('giftIcon').textContent = giftMessages[type].icon;
+    document.getElementById('giftText').textContent = giftMessages[type].text;
+    popup.style.display = 'block';
+    popup.style.animation = 'none';
+    void popup.offsetHeight;
+    popup.style.animation = 'popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards';
+    setTimeout(() => popup.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+  }
+
+  function closeGift() {
+    document.getElementById('giftPopup').style.display = 'none';
+  }
+
+  createStars();
+  createHearts();
+</script>
+</body>
+</html>
